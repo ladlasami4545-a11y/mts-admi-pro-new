@@ -1188,12 +1188,12 @@ async function loadDashboard() {
   // Recent orders
   try {
     const { data } = await sb.from('orders')
-      .select('id,amount,status,created_at,profiles(username),services(service_name)')
+      .select('id,order_number,amount,status,created_at,profiles(username),services(service_name)')
       .order('created_at',{ascending:false}).limit(8);
     const body = document.getElementById('recentOrdersBody');
     if (!data?.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3);">No orders yet</td></tr>'; }
     else body.innerHTML = data.map(o => `<tr>
-      <td>#${o.id.substring(0,8)}</td>
+      <td><code>${fmtOrderNo(o)}</code></td>
       <td>${o.profiles?.username||'—'}</td>
       <td>${o.services?.service_name?.substring(0,30)||'—'}</td>
       <td>PKR ${parseFloat(o.amount||0).toLocaleString()}</td>
@@ -1404,7 +1404,7 @@ function openAddFundsForUser(email) {
 async function loadOrders() {
   try {
     const status = document.getElementById('orderStatusFilter').value;
-    let q = sb.from('orders').select('id,amount,status,quantity,link,created_at,platform,service_name,profiles(username,email),services(service_name,platform)').order('created_at',{ascending:false}).limit(200);
+    let q = sb.from('orders').select('id,order_number,amount,status,quantity,link,created_at,platform,service_name,profiles(username,email),services(service_id,service_name,platform)').order('created_at',{ascending:false}).limit(200);
     if (status) q = q.eq('status', status);
     const { data, error } = await q;
     if (error) throw error;
@@ -1417,7 +1417,7 @@ function renderOrders(data) {
   const body = document.getElementById('ordersBody');
   if (!data?.length) { body.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:20px;color:var(--text3);">No orders found</td></tr>'; return; }
   body.innerHTML = data.map(o => `<tr>
-    <td title="${o.id}">#${o.id.substring(0,8)}</td>
+    <td title="${o.id}"><code>${fmtOrderNo(o)}</code></td>
     <td>${o.profiles?.username||'—'}</td>
     <td>${o.services?.platform||o.platform||'—'}</td>
     <td style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${o.services?.service_name||o.service_name||'—'}</td>
@@ -1432,7 +1432,7 @@ function renderOrders(data) {
 
 function filterOrders() {
   const q = document.getElementById('orderSearch').value.toLowerCase();
-  renderOrders(allOrders.filter(o => o.id.includes(q) || (o.profiles?.username||'').toLowerCase().includes(q) || (o.service_name||o.services?.service_name||'').toLowerCase().includes(q)));
+  renderOrders(allOrders.filter(o => o.id.includes(q) || String(o.order_number||'').includes(q) || (o.profiles?.username||'').toLowerCase().includes(q) || (o.service_name||o.services?.service_name||'').toLowerCase().includes(q)));
 }
 
 async function viewOrder(id) {
@@ -1441,9 +1441,11 @@ async function viewOrder(id) {
   if (!o) return;
   document.getElementById('orderDetailBody').innerHTML = `
     <div class="detail-grid">
-      <div class="detail-item"><label>Order ID</label><p>${o.id}</p></div>
+      <div class="detail-item"><label>Order Number</label><p><code>${fmtOrderNo(o)}</code></p></div>
+      <div class="detail-item"><label>Order ID (internal)</label><p style="font-size:11px;">${o.id}</p></div>
       <div class="detail-item"><label>User</label><p>${o.profiles?.username||'—'} (${o.profiles?.email||'—'})</p></div>
       <div class="detail-item"><label>Platform</label><p>${o.services?.platform||o.platform||'—'}</p></div>
+      <div class="detail-item"><label>Service ID</label><p>${o.services?.service_id||o.service_id||'—'}</p></div>
       <div class="detail-item"><label>Service</label><p>${o.services?.service_name||o.service_name||'—'}</p></div>
       <div class="detail-item"><label>Quantity</label><p>${(o.quantity||0).toLocaleString()}</p></div>
       <div class="detail-item"><label>Amount</label><p>PKR ${parseFloat(o.amount||0).toLocaleString()}</p></div>
@@ -1610,27 +1612,36 @@ async function loadPlatforms() {
   body.innerHTML = data.map(p => `<tr>
     <td>${p.id}</td>
     <td>${p.name}</td>
-    <td style="font-size:20px;">${p.icon||'🌐'}</td>
+    <td style="font-size:20px;">${p.icon_url ? `<img src="${p.icon_url}" alt="${p.name}" style="width:22px;height:22px;object-fit:contain;vertical-align:middle" onerror="this.outerHTML='${(p.icon||'🌐')}'">` : (p.icon||'🌐')}</td>
     <td>${p.slug||'—'}</td>
     <td>${p.is_active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Off</span>'}</td>
     <td>
-      <button class="btn btn-ghost btn-sm" onclick="editPlatform(${p.id},'${escHtml(p.name)}','${escHtml(p.icon||'')}','${escHtml(p.slug||'')}',${p.is_active})">Edit</button>
+      <button class="btn btn-ghost btn-sm" onclick="editPlatform(${p.id},'${escHtml(p.name)}','${escHtml(p.icon||'')}','${escHtml(p.slug||'')}',${p.is_active},'${escHtml(p.icon_url||'')}')">Edit</button>
       <button class="btn btn-danger btn-sm" onclick="deletePlatform(${p.id})">Del</button>
     </td>
   </tr>`).join('');
 }
 
-function openPlatformModal(id=null,name='',icon='',slug='',active=true) {
+function openPlatformModal(id=null,name='',icon='',slug='',active=true,iconUrl='') {
   editPlatformId = id;
   setVal('platName',name); setVal('platIcon',icon); setVal('platSlug',slug); setCheck('platActive',active);
+  const urlField = document.getElementById('platIconUrl'); if (urlField) urlField.value = iconUrl;
   openModal('platformModal');
 }
-function editPlatform(id,name,icon,slug,active){ openPlatformModal(id,name,icon,slug,active); }
+function editPlatform(id,name,icon,slug,active,iconUrl){ openPlatformModal(id,name,icon,slug,active,iconUrl); }
 
 async function savePlatform() {
   const name = document.getElementById('platName').value.trim();
   if (!name) { showToast('error','Validation','Platform name is required'); return; }
-  const payload = { name, icon: document.getElementById('platIcon').value, slug: document.getElementById('platSlug').value || name.toLowerCase().replace(/\s+/g,'-'), is_active: document.getElementById('platActive').checked };
+  const iconUrlEl = document.getElementById('platIconUrl');
+  const payload = {
+    name,
+    icon: document.getElementById('platIcon').value,
+    icon_url: iconUrlEl ? (iconUrlEl.value.trim() || null) : undefined,
+    slug: document.getElementById('platSlug').value || name.toLowerCase().replace(/\s+/g,'-'),
+    is_active: document.getElementById('platActive').checked
+  };
+  if (payload.icon_url === undefined) delete payload.icon_url;
   const { error } = editPlatformId
     ? await sb.from('platforms').update(payload).eq('id', editPlatformId)
     : await sb.from('platforms').insert(payload);
@@ -2233,6 +2244,17 @@ function closeModal(id) { document.getElementById(id).classList.remove('open'); 
 function escHtml(str) {
   if (!str) return '';
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Format the human-readable order number (e.g. "13240 56784") the same way
+// the storefront does. Falls back to a shortened UUID if order_number
+// hasn't been generated yet (e.g. before the DB trigger migration runs).
+function fmtOrderNo(o) {
+  if (o?.order_number) {
+    const s = String(o.order_number);
+    return s.length > 5 ? s.slice(0,5) + ' ' + s.slice(5) : s;
+  }
+  return '#' + String(o?.id||'').slice(-8);
 }
 
 function statusBadge(status) {

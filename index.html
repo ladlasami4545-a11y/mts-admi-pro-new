@@ -97,6 +97,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .btn-ghost{background:var(--bg2);border:1px solid var(--border);color:var(--text2);}
 .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
 .btn-sm{padding:5px 10px;font-size:12px;}
+.is-admin-restricted .btn-super-only{display:none!important;}
 .data-table{width:100%;border-collapse:collapse;}
 .data-table th{padding:10px 16px;text-align:left;font-size:11px;color:var(--text3);font-weight:600;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border);background:var(--bg2);}
 .data-table td{padding:12px 16px;font-size:13px;border-bottom:1px solid var(--border);color:var(--text2);}
@@ -189,6 +190,53 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 .detail-item p{font-size:13px;color:var(--text);}
 .payment-method-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:flex-start;}
 .deposit-pending-row td{background:rgba(245,158,11,.04)!important;}
+/* ============================================================
+   LAYOUT REDESIGN — modernized shell (sidebar / topbar / cards)
+   ============================================================ */
+.sidebar{background:linear-gradient(180deg,var(--bg2),var(--bg));border-right:1px solid var(--border);padding:8px;}
+.sidebar-header{border-bottom:none;margin-bottom:6px;}
+.sidebar-section{padding:16px 10px 6px;font-size:10px;letter-spacing:2.5px;}
+.nav-item{border-radius:12px;padding:10px 12px;margin:2px 4px;}
+.nav-item .nav-icon{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:9px;background:var(--card);font-size:15px;}
+.nav-item.active .nav-icon{background:var(--accent);color:#fff;}
+.nav-item:hover:not(.active){transform:translateX(2px);}
+.nav-item.active{border:none;background:var(--card2);box-shadow:inset 3px 0 0 var(--accent);}
+#superAdminSection{color:var(--pink);}
+#adminsNavItem .nav-icon{background:rgba(236,72,153,.12);color:var(--pink);}
+#adminsNavItem.active .nav-icon{background:var(--pink);color:#fff;}
+
+.topbar{background:var(--bg2);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);box-shadow:0 1px 0 rgba(0,0,0,.02);}
+.page-title{letter-spacing:-.3px;}
+.topbar-btn{border-radius:12px;}
+.admin-avatar{box-shadow:0 4px 14px rgba(108,99,255,.35);}
+
+.page-content{padding:22px 26px;}
+.stats-grid{gap:14px;}
+.stat-card{border-radius:18px;padding:20px 22px;}
+.stat-card::after{display:none;}
+.stat-icon{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:13px;font-size:20px;margin-bottom:14px;}
+.stat-card.blue .stat-icon{background:rgba(108,99,255,.14);}
+.stat-card.green .stat-icon{background:rgba(34,197,94,.14);}
+.stat-card.yellow .stat-icon{background:rgba(245,158,11,.14);}
+.stat-card.cyan .stat-icon{background:rgba(6,182,212,.14);}
+.stat-card.pink .stat-icon{background:rgba(236,72,153,.14);}
+.stat-card.red .stat-icon{background:rgba(239,68,68,.14);}
+.stat-value{font-size:26px;}
+
+.table-card{border-radius:18px;box-shadow:0 1px 0 rgba(0,0,0,.02);}
+.table-header{padding:18px 22px;}
+.table-title{letter-spacing:-.2px;}
+.data-table th{background:transparent;font-size:10.5px;letter-spacing:.8px;}
+.data-table tr:nth-child(even) td{background:rgba(127,127,160,.03);}
+.data-table tr:hover td{background:rgba(108,99,255,.05);}
+
+.btn{border-radius:10px;letter-spacing:.1px;}
+.btn:active{transform:scale(.97);}
+.btn-primary{box-shadow:0 4px 14px rgba(108,99,255,.22);}
+.badge{border-radius:8px;font-weight:700;}
+
+.modal-overlay{backdrop-filter:blur(6px);}
+.modal{border-radius:20px;}
 </style>
 </head>
 <body>
@@ -202,6 +250,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
       <div class="brand">MTS</div>
       <div class="sub">Media Tech Support</div>
       <div class="login-badge">ADMIN PANEL</div>
+      <div style="margin-top:10px;font-size:10px;color:var(--text3);letter-spacing:1px;text-align:center;">BUILD: SUPERADMIN-V6</div>
     </div>
     <div class="login-info">
       ⚠️ Make sure your Supabase anon key starts with <code>eyJ</code>. The admin user must exist in Supabase Auth and have <code>role = 'admin'</code> in the profiles table.
@@ -232,24 +281,26 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
   <div class="sidebar-section">Main</div>
   <div class="nav-item active" onclick="showPanel('dashboard',this)"><span class="nav-icon">📊</span><span class="nav-label">Dashboard</span></div>
   <div class="sidebar-section">Management</div>
-  <div class="nav-item" onclick="showPanel('users',this)"><span class="nav-icon">👥</span><span class="nav-label">Users</span></div>
-  <div class="nav-item" onclick="showPanel('orders',this)"><span class="nav-icon">📦</span><span class="nav-label">Orders</span></div>
-  <div class="nav-item" onclick="showPanel('services',this)"><span class="nav-icon">⚡</span><span class="nav-label">Services</span></div>
-  <div class="nav-item" onclick="showPanel('platforms',this)"><span class="nav-icon">🌐</span><span class="nav-label">Platforms</span></div>
-  <div class="nav-item" onclick="showPanel('categories',this)"><span class="nav-icon">🏷️</span><span class="nav-label">Categories</span></div>
+  <div class="nav-item" data-perm="users" onclick="showPanel('users',this)"><span class="nav-icon">👥</span><span class="nav-label">Users</span></div>
+  <div class="nav-item" data-perm="orders" onclick="showPanel('orders',this)"><span class="nav-icon">📦</span><span class="nav-label">Orders</span></div>
+  <div class="nav-item" data-perm="services" onclick="showPanel('services',this)"><span class="nav-icon">⚡</span><span class="nav-label">Services</span></div>
+  <div class="nav-item" data-perm="platforms" onclick="showPanel('platforms',this)"><span class="nav-icon">🌐</span><span class="nav-label">Platforms</span></div>
+  <div class="nav-item" data-perm="categories" onclick="showPanel('categories',this)"><span class="nav-icon">🏷️</span><span class="nav-label">Categories</span></div>
   <div class="sidebar-section">Finance</div>
-  <div class="nav-item" onclick="showPanel('wallets',this)"><span class="nav-icon">💰</span><span class="nav-label">Wallets</span></div>
-  <div class="nav-item" onclick="showPanel('transactions',this)"><span class="nav-icon">💳</span><span class="nav-label">Transactions</span></div>
-  <div class="nav-item" onclick="showPanel('payments',this)"><span class="nav-icon">🏦</span><span class="nav-label">Payment Methods</span></div>
+  <div class="nav-item" data-perm="wallets" onclick="showPanel('wallets',this)"><span class="nav-icon">💰</span><span class="nav-label">Wallets</span></div>
+  <div class="nav-item" data-perm="transactions" onclick="showPanel('transactions',this)"><span class="nav-icon">💳</span><span class="nav-label">Transactions</span></div>
+  <div class="nav-item" data-perm="payments" onclick="showPanel('payments',this)"><span class="nav-icon">🏦</span><span class="nav-label">Payment Methods</span></div>
   <div class="sidebar-section">Affiliate</div>
-  <div class="nav-item" onclick="showPanel('affiliates',this)"><span class="nav-icon">🤝</span><span class="nav-label">Affiliates</span></div>
-  <div class="nav-item" onclick="showPanel('affpayouts',this)"><span class="nav-icon">💸</span><span class="nav-label">Affiliate Payouts</span></div>
-  <div class="nav-item" onclick="showPanel('salary',this)"><span class="nav-icon">👔</span><span class="nav-label">Salary Applications</span></div>
+  <div class="nav-item" data-perm="affiliates" onclick="showPanel('affiliates',this)"><span class="nav-icon">🤝</span><span class="nav-label">Affiliates</span></div>
+  <div class="nav-item" data-perm="affpayouts" onclick="showPanel('affpayouts',this)"><span class="nav-icon">💸</span><span class="nav-label">Affiliate Payouts</span></div>
+  <div class="nav-item" data-perm="salary" onclick="showPanel('salary',this)"><span class="nav-icon">👔</span><span class="nav-label">Salary Applications</span></div>
   <div class="sidebar-section">Support</div>
-  <div class="nav-item" onclick="showPanel('tickets',this)"><span class="nav-icon">🎫</span><span class="nav-label">Support Tickets <span class="nav-badge" id="ticketBadge">0</span></span></div>
-  <div class="nav-item" onclick="showPanel('notifications',this)"><span class="nav-icon">🔔</span><span class="nav-label">Notifications</span></div>
+  <div class="nav-item" data-perm="tickets" onclick="showPanel('tickets',this)"><span class="nav-icon">🎫</span><span class="nav-label">Support Tickets <span class="nav-badge" id="ticketBadge">0</span></span></div>
+  <div class="nav-item" data-perm="notifications" onclick="showPanel('notifications',this)"><span class="nav-icon">🔔</span><span class="nav-label">Notifications</span></div>
   <div class="sidebar-section">Config</div>
-  <div class="nav-item" onclick="showPanel('settings',this)"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></div>
+  <div class="nav-item" data-perm="settings" onclick="showPanel('settings',this)"><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></div>
+  <div class="sidebar-section" id="superAdminSection" style="display:none;">Super Admin</div>
+  <div class="nav-item" id="adminsNavItem" style="display:none;" onclick="showPanel('admins',this)"><span class="nav-icon">🛡️</span><span class="nav-label">Admin Access</span></div>
   <div class="sidebar-footer">
     <div class="nav-item" onclick="adminLogout()" style="margin:0;"><span class="nav-icon">🚪</span><span class="nav-label">Logout</span></div>
   </div>
@@ -271,6 +322,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
           <div class="notif-list" id="notifList"><div style="padding:20px;text-align:center;color:var(--text3);font-size:13px;">No notifications</div></div>
         </div>
       </div>
+      <span class="badge badge-blue" id="roleBadge" style="display:none;">Admin</span>
       <div class="admin-avatar" id="adminAvatarEl" title="Admin">A</div>
     </div>
   </div>
@@ -305,8 +357,8 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
         <div class="table-header"><span class="table-title">⏳ Pending Deposits</span><button class="btn btn-ghost btn-sm" onclick="showPanel('transactions')">View All →</button></div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>User</th><th>Amount (PKR)</th><th>Method</th><th>Date</th><th>Actions</th></tr></thead>
-            <tbody id="pendingDepositsBody"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3);">Loading...</td></tr></tbody>
+            <thead><tr><th>Trxn ID</th><th>User</th><th>Amount (PKR)</th><th>Method</th><th>Date</th><th>Actions</th></tr></thead>
+            <tbody id="pendingDepositsBody"><tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3);">Loading...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -328,6 +380,24 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
           </table>
         </div>
         <div class="pagination" id="usersPagination"></div>
+      </div>
+    </div>
+
+    <!-- ADMINS & PERMISSIONS (Super Admin only) -->
+    <div class="panel" id="panel-admins">
+      <div class="table-card">
+        <div class="table-header"><span class="table-title">🛡️ Admin Access &amp; Duties</span>
+          <div class="table-actions">
+            <button class="btn btn-primary btn-sm" onclick="openAddAdminModal()">+ Add Admin</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadAdmins()">🔄 Refresh</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Duties (Sections)</th><th>Actions</th></tr></thead>
+            <tbody id="adminsBody"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3);">Loading...</td></tr></tbody>
+          </table>
+        </div>
       </div>
     </div>
 
@@ -454,7 +524,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>ID</th><th>User</th><th>Type</th><th>Amount</th><th>Method</th><th>Note</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+            <thead><tr><th>ID</th><th>User</th><th>Type</th><th>Amount</th><th>Method</th><th>Trxn ID</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
             <tbody id="transactionsBody"><tr><td colspan="9" style="text-align:center;padding:20px;color:var(--text3);">Loading...</td></tr></tbody>
           </table>
         </div>
@@ -817,7 +887,52 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
         <option value="partial">Partial</option>
       </select>
       <button class="btn btn-primary" onclick="updateOrderStatus()">Update Status</button>
+      <button class="btn btn-danger btn-super-only" onclick="refundOrder()">💸 Refund to Wallet</button>
       <button class="btn btn-ghost" onclick="closeModal('orderDetailModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ADD ADMIN MODAL -->
+<div class="modal-overlay" id="addAdminModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><span class="modal-title">Add Admin</span><button class="modal-close" onclick="closeModal('addAdminModal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>User Email</label>
+        <input class="search-input" style="width:100%;" id="addAdminEmail" placeholder="user@example.com" oninput="searchUserForAdmin()">
+        <div id="addAdminSearchResults" style="margin-top:6px;font-size:12px;color:var(--text2);"></div>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select class="search-input" style="width:100%;" id="addAdminRole" onchange="toggleAddAdminDuties()">
+          <option value="admin">Admin (limited duties)</option>
+          <option value="super_admin">Super Admin (full access)</option>
+        </select>
+      </div>
+      <div class="form-group" id="addAdminDutiesWrap">
+        <label>Duties (which sections this admin can access)</label>
+        <div id="addAdminDutiesGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="submitAddAdmin()">Grant Access</button>
+      <button class="btn btn-ghost" onclick="closeModal('addAdminModal')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT ADMIN DUTIES MODAL -->
+<div class="modal-overlay" id="editDutiesModal">
+  <div class="modal" style="max-width:480px;">
+    <div class="modal-header"><span class="modal-title">Edit Duties</span><button class="modal-close" onclick="closeModal('editDutiesModal')">✕</button></div>
+    <div class="modal-body">
+      <p style="font-size:13px;color:var(--text2);margin-bottom:10px;" id="editDutiesFor"></p>
+      <div id="editDutiesGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="saveDuties()">Save Duties</button>
+      <button class="btn btn-ghost" onclick="closeModal('editDutiesModal')">Cancel</button>
     </div>
   </div>
 </div>
@@ -929,23 +1044,83 @@ let allUsers = [], allOrders = [], allServices = [], allWallets = [], allTransac
 let paymentMethods = [];
 let ordersChartInstance = null;
 let revenueChartInstance = null;
+let currentUserRole = null;         // 'admin' | 'super_admin'
+let currentUserPerms = new Set();   // sections this admin can access (ignored for super_admin)
+let allAdmins = [];
+let editingDutiesAdminId = null;
+const ADMIN_SECTIONS = [
+  {key:'users', label:'👥 Users'}, {key:'orders', label:'📦 Orders'},
+  {key:'services', label:'⚡ Services'}, {key:'platforms', label:'🌐 Platforms'},
+  {key:'categories', label:'🏷️ Categories'}, {key:'wallets', label:'💰 Wallets'},
+  {key:'transactions', label:'💳 Transactions'}, {key:'payments', label:'🏦 Payment Methods'},
+  {key:'affiliates', label:'🤝 Affiliates'}, {key:'affpayouts', label:'💸 Affiliate Payouts'},
+  {key:'salary', label:'👔 Salary Applications'}, {key:'tickets', label:'🎫 Support Tickets'},
+  {key:'notifications', label:'🔔 Notifications'}, {key:'settings', label:'⚙️ Settings'}
+];
 
 // ============================================================
 // INIT
 // ============================================================
+console.log('%cADMIN PANEL BUILD: SUPERADMIN-V6', 'font-size:16px;font-weight:bold;color:#6c63ff;');
 window.addEventListener('load', async () => {
   // Check existing session
   const { data: { session } } = await sb.auth.getSession();
   if (session?.user) {
-    const { data: profile } = await sb.from('profiles').select('role').eq('id', session.user.id).single();
-    if (profile?.role === 'admin') {
+    const { data: profile } = await sb.from('profiles').select('role,email').eq('id', session.user.id).single();
+    if (profile?.role === 'admin' || profile?.role === 'super_admin') {
       currentUser = session.user;
+      currentUserRole = profile.role;
+      await loadCurrentAdminPerms();
+      document.getElementById('adminAvatarEl').textContent = (profile.email||'A')[0].toUpperCase();
       startApp();
       return;
     }
   }
   document.getElementById('loadingOverlay').style.display = 'none';
 });
+
+// Load which sections the logged-in admin can access (super_admin bypasses this)
+async function loadCurrentAdminPerms() {
+  currentUserPerms = new Set();
+  if (currentUserRole === 'super_admin') return;
+  try {
+    const { data, error } = await sb.from('admin_permissions').select('section').eq('admin_id', currentUser.id);
+    if (error) { console.warn('Could not load admin duties (defaulting to full access):', error.message); return; }
+    (data||[]).forEach(r => currentUserPerms.add(r.section));
+  } catch(e) { console.warn('Could not load admin duties (defaulting to full access):', e.message); }
+}
+
+function canAccess(section) {
+  // No duties have ever been assigned to this admin yet (currentUserPerms is
+  // empty) -> treat as full access, so existing/newly-promoted admins aren't
+  // locked out by default. Restriction only kicks in once a Super Admin
+  // explicitly assigns specific duties via the Admins page.
+  return currentUserRole === 'super_admin' || currentUserPerms.size === 0 || currentUserPerms.has(section);
+}
+
+// Hide nav items / dangerous buttons this admin isn't allowed to use
+function applyPermissions() {
+  console.log('applyPermissions running. role =', currentUserRole, '| perms =', [...currentUserPerms]);
+  document.body.classList.toggle('is-admin-restricted', currentUserRole !== 'super_admin');
+  document.querySelectorAll('.nav-item[data-perm]').forEach(el => {
+    el.style.display = canAccess(el.dataset.perm) ? '' : 'none';
+  });
+  const isSuper = currentUserRole === 'super_admin';
+  document.getElementById('superAdminSection').style.display = isSuper ? '' : 'none';
+  document.getElementById('adminsNavItem').style.display = isSuper ? '' : 'none';
+  const roleBadge = document.getElementById('roleBadge');
+  roleBadge.style.display = '';
+  roleBadge.textContent = isSuper ? '🛡️ Super Admin' : '🔑 Admin';
+  roleBadge.className = 'badge ' + (isSuper ? 'badge-blue' : 'badge-cyan');
+  // If the panel currently open isn't permitted, fall back to Dashboard
+  const openPanel = document.querySelector('.panel.active');
+  if (openPanel && openPanel.id !== 'panel-dashboard') {
+    const section = openPanel.id.replace('panel-','');
+    if (section === 'admins' ? !isSuper : !canAccess(section)) {
+      showPanel('dashboard', document.querySelector('.nav-item'));
+    }
+  }
+}
 
 // ============================================================
 // LOGIN — FIX: Always authenticate with Supabase so RLS is_admin() works
@@ -970,7 +1145,7 @@ async function adminLogin() {
 
     // Verify admin role
     const { data: profile, error: pe } = await sb.from('profiles').select('role').eq('id', data.user.id).single();
-    if (pe || profile?.role !== 'admin') {
+    if (pe || (profile?.role !== 'admin' && profile?.role !== 'super_admin')) {
       errEl.textContent = 'Access denied. You need admin role. Ask your DBA to run: UPDATE profiles SET role=\'admin\' WHERE email=\'' + email + '\';';
       errEl.style.display = 'block';
       await sb.auth.signOut();
@@ -978,6 +1153,8 @@ async function adminLogin() {
     }
 
     currentUser = data.user;
+    currentUserRole = profile.role;
+    await loadCurrentAdminPerms();
     // Show initial of email in avatar
     document.getElementById('adminAvatarEl').textContent = email[0].toUpperCase();
     startApp();
@@ -994,6 +1171,7 @@ function startApp() {
   document.getElementById('loadingOverlay').style.display = 'none';
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('adminApp').style.display = 'flex';
+  applyPermissions();
   loadDashboard();
   loadSiteSettings(); // FIX: Load settings from DB on startup
   setupRealtimeNotifications();
@@ -1018,7 +1196,8 @@ function showPanel(name, el) {
     platforms:'Platforms', categories:'Categories', wallets:'Wallets',
     transactions:'Transactions', payments:'Payment Methods', affiliates:'Affiliates',
     affpayouts:'Affiliate Payouts', salary:'Salary Applications',
-    tickets:'Support Tickets', notifications:'Notifications', settings:'Settings'
+    tickets:'Support Tickets', notifications:'Notifications', settings:'Settings',
+    admins:'Admin Access & Duties'
   };
   document.getElementById('pageTitle').textContent = titles[name] || name;
   if (el) el.closest?.('.nav-item')?.classList.add('active');
@@ -1028,7 +1207,7 @@ function showPanel(name, el) {
     services: loadServices, platforms: loadPlatforms, categories: loadCategories,
     wallets: loadWallets, transactions: loadTransactions, payments: loadPaymentMethods,
     affiliates: loadAffiliates, affpayouts: loadAffPayouts, salary: loadSalaryApps,
-    tickets: loadTickets, notifications: loadAllNotifications
+    tickets: loadTickets, notifications: loadAllNotifications, admins: loadAdmins
   };
   if (loaders[name]) loaders[name]();
 }
@@ -1210,15 +1389,16 @@ async function loadDashboard() {
 async function loadPendingDeposits() {
   try {
     const { data } = await sb.from('transactions')
-      .select('id,amount,payment_method,note,created_at,profiles(username,email)')
+      .select('id,amount,payment_method,trxn_id,reference,reference_id,proof_url,note,created_at,profiles(username,email)')
       .eq('type','deposit').eq('status','pending')
       .order('created_at',{ascending:false}).limit(10);
     const body = document.getElementById('pendingDepositsBody');
     if (!data?.length) {
-      body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3);">No pending deposits</td></tr>';
+      body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3);">No pending deposits</td></tr>';
       return;
     }
     body.innerHTML = data.map(t => `<tr class="deposit-pending-row">
+      <td style="font-family:monospace;font-size:12px;">${t.trxn_id||t.reference||t.reference_id||'—'}</td>
       <td>${t.profiles?.username||'—'} (${t.profiles?.email||'—'})</td>
       <td>PKR ${parseFloat(t.amount||0).toLocaleString()}</td>
       <td>${t.payment_method||'—'}</td>
@@ -1235,7 +1415,7 @@ async function openDepositApprove(txId, action) {
   currentDepositId = txId;
   // Find transaction in current data (reload if needed)
   const { data: tx } = await sb.from('transactions')
-    .select('id,amount,payment_method,note,created_at,profiles(username,email)')
+    .select('id,amount,payment_method,trxn_id,reference,reference_id,proof_url,note,created_at,profiles(username,email)')
     .eq('id', txId).single();
   if (!tx) return;
   document.getElementById('depositApproveBody').innerHTML = `
@@ -1243,8 +1423,10 @@ async function openDepositApprove(txId, action) {
       <div class="detail-item"><label>User</label><p>${tx.profiles?.username||'—'} (${tx.profiles?.email||'—'})</p></div>
       <div class="detail-item"><label>Amount</label><p>PKR ${parseFloat(tx.amount||0).toLocaleString()}</p></div>
       <div class="detail-item"><label>Payment Method</label><p>${tx.payment_method||'—'}</p></div>
-      <div class="detail-item"><label>Note / Ref</label><p>${tx.note||'—'}</p></div>
+      <div class="detail-item"><label>Trxn ID</label><p>${tx.trxn_id||tx.reference||tx.reference_id||'—'}</p></div>
+      <div class="detail-item"><label>Note</label><p>${tx.note||'—'}</p></div>
       <div class="detail-item"><label>Date</label><p>${fmtDate(tx.created_at)}</p></div>
+      ${tx.proof_url ? `<div class="detail-item"><label>Payment Proof</label><p><a href="${tx.proof_url}" target="_blank" rel="noopener">View uploaded screenshot →</a></p></div>` : ''}
     </div>`;
   openModal('depositApproveModal');
 }
@@ -1399,12 +1581,157 @@ function openAddFundsForUser(email) {
 }
 
 // ============================================================
+// ADMINS & PERMISSIONS (Super Admin only)
+// ============================================================
+async function loadAdmins() {
+  try {
+    const { data, error } = await sb.from('profiles').select('id,username,email,role')
+      .in('role', ['admin','super_admin']).order('role', {ascending:false});
+    if (error) throw error;
+    allAdmins = data || [];
+    // Pull all duty rows in one go and group by admin_id
+    let permsByAdmin = {};
+    try {
+      const { data: perms } = await sb.from('admin_permissions').select('admin_id,section');
+      (perms||[]).forEach(p => {
+        (permsByAdmin[p.admin_id] ||= []).push(p.section);
+      });
+    } catch(e) { /* admin_permissions table not set up yet */ }
+    renderAdmins(permsByAdmin);
+  } catch(e) { showToast('error','Error','Failed to load admins: ' + e.message); }
+}
+
+function renderAdmins(permsByAdmin) {
+  const body = document.getElementById('adminsBody');
+  if (!allAdmins.length) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text3);">No admins found</td></tr>'; return; }
+  body.innerHTML = allAdmins.map(a => {
+    const isSuper = a.role === 'super_admin';
+    const duties = isSuper ? '<span class="badge badge-blue">All Access</span>'
+      : (permsByAdmin[a.id]||[]).length
+        ? (permsByAdmin[a.id]||[]).map(s => `<span class="badge badge-cyan" style="margin:2px;">${s}</span>`).join('')
+        : '<span class="badge badge-yellow">Full Access (no duties set yet)</span>';
+    const isSelf = a.id === currentUser.id;
+    return `<tr>
+      <td>${a.username||'—'}</td>
+      <td>${a.email||'—'}</td>
+      <td><span class="badge ${isSuper?'badge-blue':'badge-cyan'}">${isSuper?'🛡️ Super Admin':'🔑 Admin'}</span></td>
+      <td style="max-width:280px;">${duties}</td>
+      <td style="white-space:nowrap;">
+        ${!isSuper ? `<button class="btn btn-ghost btn-sm" onclick="openEditDutiesModal('${a.id}')">Edit Duties</button>` : ''}
+        ${!isSuper ? `<button class="btn btn-primary btn-sm" onclick="setAdminRole('${a.id}','super_admin')">Make Super Admin</button>` : (isSelf ? '' : `<button class="btn btn-warning btn-sm" onclick="setAdminRole('${a.id}','admin')">Demote to Admin</button>`)}
+        ${!isSelf ? `<button class="btn btn-danger btn-sm" onclick="removeAdminAccess('${a.id}')">Revoke Access</button>` : ''}
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function dutiesCheckboxesHtml(idPrefix, checkedSet) {
+  return ADMIN_SECTIONS.map(s => `
+    <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+      <input type="checkbox" id="${idPrefix}_${s.key}" value="${s.key}" ${checkedSet.has(s.key)?'checked':''}> ${s.label}
+    </label>`).join('');
+}
+
+function toggleAddAdminDuties() {
+  const role = document.getElementById('addAdminRole').value;
+  document.getElementById('addAdminDutiesWrap').style.display = role === 'super_admin' ? 'none' : '';
+}
+
+let addAdminSelectedUser = null;
+function openAddAdminModal() {
+  if (!allUsers || !allUsers.length) loadUsers();
+  addAdminSelectedUser = null;
+  document.getElementById('addAdminEmail').value = '';
+  document.getElementById('addAdminSearchResults').innerHTML = '';
+  document.getElementById('addAdminRole').value = 'admin';
+  document.getElementById('addAdminDutiesWrap').style.display = '';
+  document.getElementById('addAdminDutiesGrid').innerHTML = dutiesCheckboxesHtml('addDuty', new Set());
+  openModal('addAdminModal');
+}
+
+// Look up a matching user from the already-loaded Users list as the admin types an email
+function searchUserForAdmin() {
+  const q = document.getElementById('addAdminEmail').value.trim().toLowerCase();
+  const resultsEl = document.getElementById('addAdminSearchResults');
+  addAdminSelectedUser = null;
+  if (!q) { resultsEl.innerHTML = ''; return; }
+  const matches = (allUsers||[]).filter(u => (u.email||'').toLowerCase().includes(q) || (u.username||'').toLowerCase().includes(q)).slice(0,5);
+  if (!matches.length) { resultsEl.innerHTML = '<span style="color:var(--yellow);">No matching user found in Users list — make sure they have signed up first.</span>'; return; }
+  resultsEl.innerHTML = matches.map(u => `<div style="cursor:pointer;padding:4px 0;" onclick="selectAddAdminUser('${u.id}','${escHtml(u.email)}')">👤 ${escHtml(u.username||'—')} — ${escHtml(u.email||'—')}</div>`).join('');
+}
+function selectAddAdminUser(id, email) {
+  addAdminSelectedUser = id;
+  document.getElementById('addAdminEmail').value = email;
+  document.getElementById('addAdminSearchResults').innerHTML = '<span style="color:var(--green);">✓ Selected</span>';
+}
+
+async function submitAddAdmin() {
+  if (!addAdminSelectedUser) { showToast('error','Select a user','Pick a matching user from the search results first.'); return; }
+  const role = document.getElementById('addAdminRole').value;
+  const { error } = await sb.from('profiles').update({ role }).eq('id', addAdminSelectedUser);
+  if (error) { showToast('error','Error', error.message); return; }
+  if (role === 'admin') {
+    const duties = ADMIN_SECTIONS.filter(s => document.getElementById('addDuty_'+s.key)?.checked).map(s => s.key);
+    const { error: delErr } = await sb.from('admin_permissions').delete().eq('admin_id', addAdminSelectedUser);
+    if (delErr) { showToast('error','Error saving duties', delErr.message); return; }
+    if (duties.length) {
+      const { error: insErr } = await sb.from('admin_permissions').insert(duties.map(section => ({ admin_id: addAdminSelectedUser, section })));
+      if (insErr) { showToast('error','Error saving duties', insErr.message); return; }
+    }
+  }
+  closeModal('addAdminModal');
+  showToast('success','Admin Added','Access granted successfully');
+  loadAdmins();
+}
+
+async function openEditDutiesModal(adminId) {
+  editingDutiesAdminId = adminId;
+  const admin = allAdmins.find(a => a.id === adminId);
+  document.getElementById('editDutiesFor').textContent = 'Editing duties for: ' + (admin?.email || adminId);
+  const { data } = await sb.from('admin_permissions').select('section').eq('admin_id', adminId);
+  const checkedSet = new Set((data||[]).map(r => r.section));
+  document.getElementById('editDutiesGrid').innerHTML = dutiesCheckboxesHtml('editDuty', checkedSet);
+  openModal('editDutiesModal');
+}
+
+async function saveDuties() {
+  const duties = ADMIN_SECTIONS.filter(s => document.getElementById('editDuty_'+s.key)?.checked).map(s => s.key);
+  const { error: delErr } = await sb.from('admin_permissions').delete().eq('admin_id', editingDutiesAdminId);
+  if (delErr) { showToast('error','Error saving duties', delErr.message); return; }
+  if (duties.length) {
+    const { error } = await sb.from('admin_permissions').insert(duties.map(section => ({ admin_id: editingDutiesAdminId, section })));
+    if (error) { showToast('error','Error', error.message); return; }
+  }
+  closeModal('editDutiesModal');
+  showToast('success','Saved','Duties updated');
+  loadAdmins();
+}
+
+async function setAdminRole(adminId, newRole) {
+  const label = newRole === 'super_admin' ? 'Super Admin' : 'Admin';
+  if (!confirm(`Change this user's role to ${label}?`)) return;
+  const { error } = await sb.from('profiles').update({ role: newRole }).eq('id', adminId);
+  if (error) { showToast('error','Error', error.message); return; }
+  showToast('success','Updated', 'Role changed to ' + label);
+  loadAdmins();
+}
+
+async function removeAdminAccess(adminId) {
+  if (!confirm('Revoke admin access for this user? They will become a regular user.')) return;
+  const { error } = await sb.from('profiles').update({ role: 'user' }).eq('id', adminId);
+  if (error) { showToast('error','Error', error.message); return; }
+  await sb.from('admin_permissions').delete().eq('admin_id', adminId);
+  showToast('success','Revoked','Admin access removed');
+  loadAdmins();
+}
+
+// ============================================================
 // ORDERS
 // ============================================================
 async function loadOrders() {
   try {
     const status = document.getElementById('orderStatusFilter').value;
-    let q = sb.from('orders').select('id,order_number,amount,status,quantity,link,created_at,platform,service_name,profiles(username,email),services(service_id,service_name,platform)').order('created_at',{ascending:false}).limit(200);
+    let q = sb.from('orders').select('id,order_number,amount,status,quantity,link,created_at,platform,service_name,user_id,profiles(id,username,email),services(service_id,service_name,platform)').order('created_at',{ascending:false}).limit(200);
     if (status) q = q.eq('status', status);
     const { data, error } = await q;
     if (error) throw error;
@@ -1467,6 +1794,30 @@ async function updateOrderStatus() {
   loadOrders();
 }
 
+// Refund an order: credits the amount back to the user's wallet, logs a
+// refund transaction, and marks the order cancelled. Super Admin only.
+async function refundOrder() {
+  const o = allOrders.find(x => x.id === currentOrderId);
+  if (!o) return;
+  const amount = parseFloat(o.amount || 0);
+  if (!confirm(`Refund PKR ${amount.toLocaleString()} to ${o.profiles?.username||'this user'}'s wallet? This cannot be undone.`)) return;
+  try {
+    const userId = o.user_id || o.profiles?.id;
+    const { data: wallet, error: we } = await sb.from('wallets').select('balance').eq('user_id', userId).single();
+    if (we) throw we;
+    const newBalance = parseFloat(wallet?.balance || 0) + amount;
+    const { error: ue } = await sb.from('wallets').update({ balance: newBalance }).eq('user_id', userId);
+    if (ue) throw ue;
+    await sb.from('transactions').insert({ user_id: userId, type: 'refund', amount, balance_after: newBalance, description: 'Refund for order ' + fmtOrderNo(o), status: 'completed' });
+    await sb.from('orders').update({ status: 'cancelled' }).eq('id', currentOrderId);
+    closeModal('orderDetailModal');
+    showToast('success', 'Refunded', `PKR ${amount.toLocaleString()} refunded to wallet`);
+    loadOrders();
+  } catch(e) {
+    showToast('error', 'Refund Failed', e.message);
+  }
+}
+
 // ============================================================
 // SERVICES — FIX: category stored as TEXT in schema
 // ============================================================
@@ -1498,7 +1849,7 @@ function renderServices(data) {
     <td>${s.is_active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Off</span>'}</td>
     <td>
       <button class="btn btn-ghost btn-sm" onclick="editService('${s.service_id||s.id}')">Edit</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteService('${s.service_id||s.id}')">Del</button>
+      <button class="btn btn-danger btn-sm btn-super-only" onclick="deleteService('${s.service_id||s.id}')">Del</button>
     </td>
   </tr>`).join('');
 }
@@ -1617,7 +1968,7 @@ async function loadPlatforms() {
     <td>${p.is_active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Off</span>'}</td>
     <td>
       <button class="btn btn-ghost btn-sm" onclick="editPlatform(${p.id},'${escHtml(p.name)}','${escHtml(p.icon||'')}','${escHtml(p.slug||'')}',${p.is_active},'${escHtml(p.icon_url||'')}')">Edit</button>
-      <button class="btn btn-danger btn-sm" onclick="deletePlatform(${p.id})">Del</button>
+      <button class="btn btn-danger btn-sm btn-super-only" onclick="deletePlatform(${p.id})">Del</button>
     </td>
   </tr>`).join('');
 }
@@ -1673,7 +2024,7 @@ async function loadCategories() {
     <td>${c.is_active?'<span class="badge badge-green">Active</span>':'<span class="badge badge-red">Off</span>'}</td>
     <td>
       <button class="btn btn-ghost btn-sm" onclick="editCategory(${c.id},'${escHtml(c.name)}','${escHtml(c.platform||'')}',${c.is_active})">Edit</button>
-      <button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.id})">Del</button>
+      <button class="btn btn-danger btn-sm btn-super-only" onclick="deleteCategory(${c.id})">Del</button>
     </td>
   </tr>`).join('');
 }
@@ -1726,7 +2077,7 @@ function renderWallets(data) {
     <td>${fmtDate(w.updated_at)}</td>
     <td>
       <button class="btn btn-primary btn-sm" onclick="openAddFundsForUser('${w.profiles?.email||''}')">+Funds</button>
-      <button class="btn btn-danger btn-sm" onclick="deductFunds('${w.user_id}',${parseFloat(w.balance||0)})">-Funds</button>
+      <button class="btn btn-danger btn-sm btn-super-only" onclick="deductFunds('${w.user_id}',${parseFloat(w.balance||0)})">-Funds</button>
     </td>
   </tr>`).join('');
 }
@@ -1797,7 +2148,7 @@ function renderTransactions(data) {
       <td><span class="badge badge-${t.type==='deposit'?'green':t.type==='refund'?'yellow':t.type==='affiliate_commission'?'cyan':'blue'}">${t.type.replace('_',' ')}</span></td>
       <td style="color:${parseFloat(t.amount)<0?'var(--red)':'var(--green)'}">PKR ${parseFloat(t.amount||0).toLocaleString()}</td>
       <td>${t.payment_method||'—'}</td>
-      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${t.note||t.description||'—'}</td>
+      <td style="max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${t.note||t.description||''}">${t.trxn_id||t.reference||t.reference_id||'—'}</td>
       <td>${fmtDate(t.created_at)}</td>
       <td>${statusBadge(t.status||'completed')}</td>
       <td>
@@ -1846,7 +2197,7 @@ function renderPaymentMethods() {
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;margin-left:16px;">
         <button class="btn btn-ghost btn-sm" onclick="editPaymentMethod(${pm.id})">✏️ Edit</button>
-        <button class="btn btn-danger btn-sm" onclick="deletePaymentMethod(${pm.id})">🗑 Delete</button>
+        <button class="btn btn-danger btn-sm btn-super-only" onclick="deletePaymentMethod(${pm.id})">🗑 Delete</button>
       </div>
     </div>`).join('');
 }

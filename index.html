@@ -250,19 +250,18 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
       <div class="brand">MTS</div>
       <div class="sub">Media Tech Support</div>
       <div class="login-badge">ADMIN PANEL</div>
-      <div style="margin-top:10px;font-size:10px;color:var(--text3);letter-spacing:1px;text-align:center;">BUILD: SUPERADMIN-V6</div>
     </div>
     <div class="login-info">
-      ⚠️ Make sure your Supabase anon key starts with <code>eyJ</code>. The admin user must exist in Supabase Auth and have <code>role = 'admin'</code> in the profiles table.
+      🔒 This panel is restricted to admin accounts. Sign in with your Supabase Auth admin credentials.
     </div>
     <div class="login-error" id="loginError"></div>
     <div class="form-group">
       <label>Admin Email</label>
-      <input type="email" id="adminEmail" value="admin@mts.com" placeholder="admin@mts.com">
+      <input type="email" id="adminEmail" autocomplete="username" placeholder="you@yourdomain.com">
     </div>
     <div class="form-group">
       <label>Password</label>
-      <input type="password" id="adminPass" value="Admin@123" placeholder="••••••••">
+      <input type="password" id="adminPass" autocomplete="current-password" placeholder="••••••••">
     </div>
     <button class="btn-login" onclick="adminLogin()" id="loginBtn">Sign In to Admin Panel</button>
   </div>
@@ -1016,13 +1015,9 @@ body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min
 <script>
 // ============================================================
 // SUPABASE CONFIG
-// ⚠️  IMPORTANT: Replace SUPABASE_KEY with your real anon key.
-//     It must start with "eyJ..." (JWT format).
-//     The key below is a placeholder and will NOT work.
-//     Get it from: Supabase Dashboard → Settings → API → anon public
 // ============================================================
 const SUPABASE_URL = 'https://dfsahgkdpejzkktjdoxu.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_nL5FfClEQHwx6Y_trl5KEQ_R0fA5RQs'; // ← REPLACE THIS
+const SUPABASE_KEY = 'sb_publishable_nL5FfClEQHwx6Y_trl5KEQ_R0fA5RQs';
 // ============================================================
 
 const { createClient } = supabase;
@@ -1061,7 +1056,6 @@ const ADMIN_SECTIONS = [
 // ============================================================
 // INIT
 // ============================================================
-console.log('%cADMIN PANEL BUILD: SUPERADMIN-V6', 'font-size:16px;font-weight:bold;color:#6c63ff;');
 window.addEventListener('load', async () => {
   // Check existing session
   const { data: { session } } = await sb.auth.getSession();
@@ -1100,7 +1094,6 @@ function canAccess(section) {
 
 // Hide nav items / dangerous buttons this admin isn't allowed to use
 function applyPermissions() {
-  console.log('applyPermissions running. role =', currentUserRole, '| perms =', [...currentUserPerms]);
   document.body.classList.toggle('is-admin-restricted', currentUserRole !== 'super_admin');
   document.querySelectorAll('.nav-item[data-perm]').forEach(el => {
     el.style.display = canAccess(el.dataset.perm) ? '' : 'none';
@@ -1123,7 +1116,7 @@ function applyPermissions() {
 }
 
 // ============================================================
-// LOGIN — FIX: Always authenticate with Supabase so RLS is_admin() works
+// LOGIN — always authenticate with Supabase so RLS is_admin() works
 // ============================================================
 async function adminLogin() {
   const email = document.getElementById('adminEmail').value.trim();
@@ -1131,6 +1124,13 @@ async function adminLogin() {
   const errEl = document.getElementById('loginError');
   const btn = document.getElementById('loginBtn');
   errEl.style.display = 'none';
+
+  if (!email || !pass) {
+    errEl.textContent = 'Enter your admin email and password.';
+    errEl.style.display = 'block';
+    return;
+  }
+
   btn.disabled = true;
   btn.textContent = 'Signing in...';
 
@@ -1146,7 +1146,7 @@ async function adminLogin() {
     // Verify admin role
     const { data: profile, error: pe } = await sb.from('profiles').select('role').eq('id', data.user.id).single();
     if (pe || (profile?.role !== 'admin' && profile?.role !== 'super_admin')) {
-      errEl.textContent = 'Access denied. You need admin role. Ask your DBA to run: UPDATE profiles SET role=\'admin\' WHERE email=\'' + email + '\';';
+      errEl.textContent = 'Access denied. This account does not have admin privileges.';
       errEl.style.display = 'block';
       await sb.auth.signOut();
       return;
@@ -1173,7 +1173,7 @@ function startApp() {
   document.getElementById('adminApp').style.display = 'flex';
   applyPermissions();
   loadDashboard();
-  loadSiteSettings(); // FIX: Load settings from DB on startup
+  loadSiteSettings();
   setupRealtimeNotifications();
 }
 
@@ -1183,7 +1183,7 @@ function adminLogout() {
 }
 
 // ============================================================
-// NAVIGATION — FIX: Pass element correctly
+// NAVIGATION
 // ============================================================
 function showPanel(name, el) {
   document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
@@ -1285,7 +1285,7 @@ function switchAffTab(tab, el) {
 }
 
 // ============================================================
-// LOAD SITE SETTINGS — FIX: populate all settings fields from DB
+// LOAD SITE SETTINGS
 // ============================================================
 async function loadSiteSettings() {
   try {
@@ -1294,19 +1294,16 @@ async function loadSiteSettings() {
     const s = {};
     data.forEach(row => s[row.key] = row.value);
 
-    // General
     if (s.site_name) setVal('siteName', s.site_name);
     if (s.site_tagline) setVal('siteTagline', s.site_tagline);
     if (s.site_logo) setVal('siteLogo', s.site_logo);
     if (s.site_favicon) setVal('siteFavicon', s.site_favicon);
-    // Contact
     if (s.support_email) setVal('supportEmail', s.support_email);
     if (s.support_whatsapp) setVal('supportWhatsapp', s.support_whatsapp);
     if (s.support_telegram) setVal('supportTelegram', s.support_telegram);
     if (s.wa_link) setVal('waLink', s.wa_link);
     if (s.support_telegram) setVal('tgLink', s.support_telegram);
     if (s.support_email) setVal('contactEmail', s.support_email);
-    // Affiliate
     if (s.affiliate_commission_rate) {
       setVal('affCommRate', s.affiliate_commission_rate);
       setVal('defaultCommRate', s.affiliate_commission_rate);
@@ -1319,17 +1316,14 @@ async function loadSiteSettings() {
       setVal('affPayoutMethods', s.payout_methods);
       setVal('payoutMethodsStr', s.payout_methods);
     }
-    // FIX: sync program active toggles
     const commActive = s.commission_program_active !== 'false';
     const salActive = s.salary_program_active !== 'false';
     setCheck('commProgramActive', commActive);
     setCheck('commProgramActiveSettings', commActive);
     setCheck('salaryProgramActive', salActive);
     setCheck('salaryProgramActiveSettings', salActive);
-    // Maintenance
     setCheck('maintenanceMode', s.maintenance_mode === 'true');
     if (s.maintenance_message) setVal('maintenanceMsg', s.maintenance_message);
-    // Currencies
     ['USD','INR','AUD','AED','CNY','SAR'].forEach(c => {
       if (s['rate_' + c]) setVal('rate' + c, s['rate_' + c]);
     });
@@ -1351,7 +1345,6 @@ async function loadDashboard() {
       sb.from('affiliates').select('id', {count:'exact',head:true}),
       sb.from('support_tickets').select('id', {count:'exact',head:true}).eq('status','open')
     ]);
-    // FIX: use correct transaction type 'order_payment'
     const { data: txs } = await sb.from('transactions').select('amount').eq('type','order_payment').eq('status','completed');
     const rev = txs?.reduce((a,t) => a + Math.abs(parseFloat(t.amount)||0), 0) || 0;
 
@@ -1364,7 +1357,6 @@ async function loadDashboard() {
     document.getElementById('ticketBadge').textContent = tickets.count || 0;
   } catch(e) { console.log('Stats error:', e.message); }
 
-  // Recent orders
   try {
     const { data } = await sb.from('orders')
       .select('id,order_number,amount,status,created_at,profiles(username),services(service_name)')
@@ -1381,7 +1373,6 @@ async function loadDashboard() {
     </tr>`).join('');
   } catch(e) {}
 
-  // FIX: Pending deposits on dashboard
   loadPendingDeposits();
   renderCharts();
 }
@@ -1413,7 +1404,6 @@ async function loadPendingDeposits() {
 
 async function openDepositApprove(txId, action) {
   currentDepositId = txId;
-  // Find transaction in current data (reload if needed)
   const { data: tx } = await sb.from('transactions')
     .select('id,amount,payment_method,trxn_id,reference,reference_id,proof_url,note,created_at,profiles(username,email)')
     .eq('id', txId).single();
@@ -1435,7 +1425,6 @@ async function processDeposit(action) {
   if (!currentDepositId) return;
   try {
     if (action === 'approved') {
-      // Use the RPC function which handles atomic wallet credit
       const { data, error } = await sb.rpc('approve_deposit', { p_transaction_id: currentDepositId });
       if (error || !data?.success) {
         showToast('error', 'Error', error?.message || data?.error || 'Failed');
@@ -1443,10 +1432,8 @@ async function processDeposit(action) {
       }
       showToast('success', 'Approved', 'Deposit approved and wallet credited');
     } else {
-      // Reject: just mark as cancelled, don't credit wallet
       const { error } = await sb.from('transactions').update({ status: 'cancelled' }).eq('id', currentDepositId);
       if (error) { showToast('error', 'Error', error.message); return; }
-      // Notify user
       const { data: tx } = await sb.from('transactions').select('user_id').eq('id', currentDepositId).single();
       if (tx) {
         await sb.from('notifications').insert({
@@ -1465,7 +1452,7 @@ async function processDeposit(action) {
 }
 
 // ============================================================
-// CHARTS — FIX: use real data from DB
+// CHARTS
 // ============================================================
 async function renderCharts() {
   const labels = Array.from({length:7},(_,i)=>{
@@ -1473,7 +1460,6 @@ async function renderCharts() {
     return d.toLocaleDateString('en',{month:'short',day:'numeric'});
   });
 
-  // Real chart data
   const orderCounts = new Array(7).fill(0);
   const revData = new Array(7).fill(0);
   try {
@@ -1490,7 +1476,6 @@ async function renderCharts() {
     });
   } catch(e) {}
 
-  // Destroy old charts
   if (ordersChartInstance) ordersChartInstance.destroy();
   if (revenueChartInstance) revenueChartInstance.destroy();
 
@@ -1589,7 +1574,6 @@ async function loadAdmins() {
       .in('role', ['admin','super_admin']).order('role', {ascending:false});
     if (error) throw error;
     allAdmins = data || [];
-    // Pull all duty rows in one go and group by admin_id
     let permsByAdmin = {};
     try {
       const { data: perms } = await sb.from('admin_permissions').select('admin_id,section');
@@ -1649,7 +1633,6 @@ function openAddAdminModal() {
   openModal('addAdminModal');
 }
 
-// Look up a matching user from the already-loaded Users list as the admin types an email
 function searchUserForAdmin() {
   const q = document.getElementById('addAdminEmail').value.trim().toLowerCase();
   const resultsEl = document.getElementById('addAdminSearchResults');
@@ -1794,8 +1777,6 @@ async function updateOrderStatus() {
   loadOrders();
 }
 
-// Refund an order: credits the amount back to the user's wallet, logs a
-// refund transaction, and marks the order cancelled. Super Admin only.
 async function refundOrder() {
   const o = allOrders.find(x => x.id === currentOrderId);
   if (!o) return;
@@ -1819,7 +1800,7 @@ async function refundOrder() {
 }
 
 // ============================================================
-// SERVICES — FIX: category stored as TEXT in schema
+// SERVICES
 // ============================================================
 async function loadServices() {
   try {
@@ -1888,7 +1869,7 @@ async function openServiceModal(serviceId = null) {
       setVal('svcDelivery', s.delivery_time||'');
       setVal('svcRefillDays', s.refill_days||'');
       setVal('svcDesc', s.description||'');
-      setVal('svcCategory', s.category||''); // FIX: category is TEXT
+      setVal('svcCategory', s.category||'');
       setCheck('svcPer1k', !!s.per_1k);
       setCheck('svcCustomComments', !!s.custom_comments);
       setCheck('svcRandomComments', !!s.random_comments);
@@ -1922,7 +1903,7 @@ async function saveService() {
     delivery_time: document.getElementById('svcDelivery').value || '1-24 hours',
     refill_days: parseInt(document.getElementById('svcRefillDays').value) || null,
     description: document.getElementById('svcDesc').value,
-    category: document.getElementById('svcCategory').value || null, // FIX: TEXT field
+    category: document.getElementById('svcCategory').value || null,
     per_1k: document.getElementById('svcPer1k').checked,
     custom_comments: document.getElementById('svcCustomComments').checked,
     random_comments: document.getElementById('svcRandomComments').checked,
@@ -2089,7 +2070,6 @@ function filterWallets() {
 
 function openAddFundsModal() { document.getElementById('fundsUserId').value=''; openModal('addFundsModal'); }
 
-// FIX: use RPC function so RLS + atomic operation works correctly
 async function addFundsToUser() {
   const identifier = document.getElementById('fundsUserId').value.trim();
   const amount = parseFloat(document.getElementById('fundsAmount').value);
@@ -2117,14 +2097,13 @@ async function deductFunds(userId, currentBalance) {
   const newBal = currentBalance - amt;
   const { error } = await sb.from('wallets').update({ balance: newBal }).eq('user_id', userId);
   if (error) { showToast('error','Error', error.message); return; }
-  // Log transaction
   await sb.from('transactions').insert({ user_id: userId, type: 'adjustment', amount: -amt, balance_after: newBal, description: 'Admin deduction', status: 'completed' });
   showToast('success', 'Deducted', `PKR ${amt} deducted`);
   loadWallets();
 }
 
 // ============================================================
-// TRANSACTIONS — FIX: correct type names + approve/reject buttons
+// TRANSACTIONS
 // ============================================================
 async function loadTransactions() {
   const type = document.getElementById('txTypeFilter').value;
@@ -2167,7 +2146,7 @@ function filterTransactions() {
 }
 
 // ============================================================
-// PAYMENT METHODS — FIX: integer id comparison, proper null handling
+// PAYMENT METHODS
 // ============================================================
 async function loadPaymentMethods() {
   const { data, error } = await sb.from('payment_methods').select('*').order('sort_order');
@@ -2202,9 +2181,8 @@ function renderPaymentMethods() {
     </div>`).join('');
 }
 
-// FIX: null parameter handled explicitly, integer id stored properly
 function openPaymentMethodModal(id) {
-  currentPmId = id; // null for new, integer for edit
+  currentPmId = id;
   if (id !== null && id !== undefined) {
     const pm = paymentMethods.find(p => p.id === id);
     if (!pm) return;
@@ -2237,10 +2215,8 @@ async function savePaymentMethod() {
 
   let error;
   if (currentPmId !== null && currentPmId !== undefined) {
-    // Edit existing — FIX: use integer id directly
     ({ error } = await sb.from('payment_methods').update(payload).eq('id', currentPmId));
   } else {
-    // Insert new
     ({ error } = await sb.from('payment_methods').insert(payload));
   }
 
@@ -2301,7 +2277,6 @@ async function toggleAffStatus(id, current) {
   loadAffiliates();
 }
 
-// FIX: save affiliate settings AND update program visibility for frontend
 async function saveAffSettings() {
   const updates = [
     { key: 'affiliate_commission_rate', value: document.getElementById('affCommRate').value },
@@ -2312,7 +2287,6 @@ async function saveAffSettings() {
   for (const u of updates) {
     await sb.from('site_settings').upsert({ key: u.key, value: u.value }, { onConflict: 'key' });
   }
-  // Sync settings panel too
   setCheck('commProgramActiveSettings', document.getElementById('commProgramActive').checked);
   showToast('success','Saved','Affiliate settings saved — frontend will reflect changes');
 }
@@ -2325,7 +2299,7 @@ async function saveSalarySettings() {
 }
 
 // ============================================================
-// AFFILIATE PAYOUTS — FIX: join via user_id
+// AFFILIATE PAYOUTS
 // ============================================================
 async function loadAffPayouts() {
   const status = document.getElementById('payoutStatusFilter').value;
@@ -2419,7 +2393,6 @@ async function loadTickets() {
   const { data } = await q;
   const body = document.getElementById('ticketsBody');
   if (!data?.length) { body.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text3);">No tickets</td></tr>'; return; }
-  // Update ticket badge count for open tickets
   const openCount = data.filter(t => t.status === 'open').length;
   document.getElementById('ticketBadge').textContent = openCount || 0;
   body.innerHTML = data.map(t => `<tr>
@@ -2457,7 +2430,6 @@ async function replyToTicket() {
   if (!reply) { showToast('error','Error','Reply cannot be empty'); return; }
   const { error } = await sb.from('support_tickets').update({ admin_reply: reply, status, updated_at: new Date().toISOString() }).eq('id', currentTicketId);
   if (error) { showToast('error','Error', error.message); return; }
-  // Notify user
   const { data: ticket } = await sb.from('support_tickets').select('user_id').eq('id', currentTicketId).single();
   if (ticket?.user_id) {
     await sb.from('notifications').insert({ user_id: ticket.user_id, title: '💬 Support Reply', message: 'Admin replied to your support ticket.', type: 'info' });
@@ -2535,7 +2507,7 @@ function toggleNotifPanel() {
 }
 
 // ============================================================
-// SETTINGS — FIX: save all settings properly, including program visibility
+// SETTINGS
 // ============================================================
 async function saveSettings(section) {
   const updates = [];
@@ -2564,7 +2536,6 @@ async function saveSettings(section) {
     updates.push({ key:'payout_methods', value: document.getElementById('payoutMethodsStr').value });
     updates.push({ key:'commission_program_active', value: String(commActive) });
     updates.push({ key:'salary_program_active', value: String(salActive) });
-    // Sync affiliate panel toggles
     setCheck('commProgramActive', commActive);
     setCheck('salaryProgramActive', salActive);
   }
@@ -2597,9 +2568,6 @@ function escHtml(str) {
   return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-// Format the human-readable order number (e.g. "13240 56784") the same way
-// the storefront does. Falls back to a shortened UUID if order_number
-// hasn't been generated yet (e.g. before the DB trigger migration runs).
 function fmtOrderNo(o) {
   if (o?.order_number) {
     const s = String(o.order_number);
